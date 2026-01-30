@@ -40,8 +40,8 @@ export function VideoCard({ video, onDelete, isAdmin }: VideoCardProps) {
           src={`/uploads/${video.filename}`}
           className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-700"
           loop
-          muted
           playsInline
+          controls={isHovered}
         />
         
         {/* Scanline overlay for aesthetic */}
