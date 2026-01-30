@@ -1,0 +1,5 @@
+{
+  "redisUrl": "redis://localhost:6379",
+  "adminPassword": "admin",
+  "sessionSecret": "keyboard_cat_secret"
+}
