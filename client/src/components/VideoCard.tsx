@@ -16,7 +16,6 @@ export function VideoCard({ video, onDelete, isAdmin }: VideoCardProps) {
   const handleMouseEnter = () => {
     setIsHovered(true);
     if (videoRef.current) {
-      videoRef.current.muted = true;
       videoRef.current.play().catch(() => {});
     }
   };
@@ -47,7 +46,6 @@ export function VideoCard({ video, onDelete, isAdmin }: VideoCardProps) {
           loop
           playsInline
           autoPlay
-          muted
         />
         
         {/* Scanline overlay for aesthetic */}
