@@ -1,78 +1,99 @@
-# Heartbroken - Setup & Deployment Guide
+# Heartbroken - Comprehensive Customization & Setup Guide
 
-This guide will help you run this project on your local machine and deploy it to various web hosting platforms.
-
-## Local Machine Setup
-
-### Prerequisites
-- [Node.js](https://nodejs.org/) (v18 or higher recommended)
-- [npm](https://www.npmjs.com/) (usually comes with Node.js)
-
-### Installation
-1. Download the project files and extract them to a folder.
-2. Open your terminal/command prompt and navigate to the project folder.
-3. Install the dependencies:
-   ```bash
-   npm install
-   ```
-
-### Running Locally
-To start the development server (runs both backend and frontend):
-```bash
-npm run dev
-```
-The application will be available at `http://localhost:5000`.
+This guide will help you run this project on your local machine, deploy it to various web hosting platforms, and **edit every part of the application**.
 
 ---
 
-## Deployment Guide
+## 🎨 How to Edit the Visuals (Style & Colors)
 
-This project is a full-stack application with a Node.js backend and a React frontend. For hosting, you need a platform that supports Node.js.
+The entire "look" of the site is controlled in `client/src/index.css`.
 
-### 1. Vercel (Recommended)
-Vercel is great for React apps, but you need to configure it for the backend.
-1. Install the Vercel CLI: `npm i -g vercel`
-2. Run `vercel` in the project root.
-3. Because this app uses an Express backend, you may need a `vercel.json` file to route requests.
-   **Note:** Vercel works best with serverless functions. For a persistent Express server, platforms like Railway or Render are often easier.
+### 1. Changing the Colors (Aesthetic)
+Look for the `:root` block at the top of `client/src/index.css`. We use HSL (Hue, Saturation, Lightness).
+- **Background:** Change `--background`. Currently `240 10% 4%` (Midnight).
+- **Primary Color (Accents):** Change `--primary`. Currently `0 40% 20%` (Dried Blood Red).
+- **Text Color:** Change `--foreground`.
+- **Borders:** Change `--border`.
 
-### 2. Railway or Render
-These platforms are ideal for Express apps with persistent storage.
-1. Connect your GitHub repository to [Railway](https://railway.app/) or [Render](https://render.com/).
-2. Set the **Build Command**: `npm run build`
-3. Set the **Start Command**: `npm run start`
-4. Set the **Environment Variable** `PORT` to `5000` (or the platform's default).
+### 2. Changing the Fonts
+In `client/src/index.css`, look for:
+- `--font-display`: This controls headings (Video titles, large text). It's set to 'Playfair Display'.
+- `--font-mono`: This controls body text and buttons. It's set to 'Courier Prime'.
+To change these, update the `@import` at the top of the file and the variable names.
 
-### 3. Netlify
-Similar to Vercel, Netlify is primarily for static sites.
-1. To run the backend on Netlify, you would use **Netlify Functions**.
-2. For this specific project, Render or Railway is recommended for the "one-click" experience.
+### 3. Modifying the "Scanline" / Retro Effect
+Open `client/src/components/VideoCard.tsx`.
+- Look for the `div` with `Scanline overlay for aesthetic`.
+- You can adjust the `opacity` or remove the `div` entirely if you want a cleaner video look.
 
 ---
 
-## How to Edit Parts of the App
+## ⚙️ How to Edit Functionality (Backend)
 
-### Colors & Style (Mood/Aesthetic)
-Open `client/src/index.css`.
-- Look for the `:root` section.
-- Modify the `--background`, `--primary`, and `--foreground` HSL values.
-- Example: For a deeper red, change `--primary` to `0 80% 15%`.
+### 1. Admin Password & Security
+Open `config.json` in the root folder.
+- `adminPassword`: Change this to whatever you want your login to be.
+- `sessionSecret`: Change this to a random long string to keep logins secure.
 
-### Confession List/Limit
+### 2. Storage (Where data goes)
 Open `server/storage.ts`.
-- The `getConfessions` function handles how they are retrieved and sorted.
-- You can add `.slice(0, 50)` to limit the number of confessions shown.
+- Currently, the app uses **MemStorage** (In-Memory). This is fast but clears when the server restarts.
+- If you want to use a database locally, you can modify the `RedisStorage` class in that same file to connect to your local Redis instance.
 
-### Admin Password
-Open `config.json`.
-- Change the `adminPassword` value to your desired password.
-- Change `sessionSecret` to a random string for security.
-
-### Video Upload Limits
+### 3. Video Upload Settings
 Open `server/routes.ts`.
-- Look for the `multer` configuration.
-- You can add `limits: { fileSize: 50 * 1024 * 1024 }` to the `upload` object to set a 50MB limit.
+- **Max File Size:** By default, it's unlimited. To add a limit (e.g., 100MB), add `limits: { fileSize: 100 * 1024 * 1024 }` inside the `multer({...})` configuration.
+- **Allowed Formats:** Currently only `.mp4` is allowed. You can change this in the `fileFilter` section of `multer`.
 
-### Frontend Text & Titles
-Open `client/src/pages/Home.tsx` or `client/src/pages/Confess.tsx`.
-- Edit the text inside the `<h1>` or `<p>` tags to change the wording of the site.
+---
+
+## 🖼️ How to Edit the Pages (Frontend)
+
+### 1. The Home Page (Video Gallery)
+Open `client/src/pages/Home.tsx`.
+- Change the `<h1>` text to rename your site.
+- Adjust the grid layout (currently `grid-cols-1 md:grid-cols-2 lg:grid-cols-3`).
+
+### 2. The Confession Page
+Open `client/src/pages/Confess.tsx`.
+- Change the placeholder text in the textarea: `placeholder="What's weighing on your heart?"`.
+- Edit the description text to set the tone for your users.
+
+### 3. Navigation Bar
+Open `client/src/components/Navbar.tsx`.
+- You can change the order of links or add new ones here.
+
+---
+
+## 🚀 Deployment Guide
+
+### Railway / Render (Easiest for Node.js)
+1. Upload your code to GitHub.
+2. Connect the repo to Railway/Render.
+3. Set Environment Variables:
+   - `NODE_ENV`: `production`
+   - `PORT`: `5000`
+4. Build Command: `npm run build`
+5. Start Command: `npm run start`
+
+### Vercel
+1. Create a `vercel.json` in the root:
+   ```json
+   {
+     "version": 2,
+     "builds": [
+       { "src": "server/index.ts", "use": "@vercel/node" },
+       { "src": "package.json", "use": "@vercel/static-build", "config": { "distDir": "dist/public" } }
+     ]
+   }
+   ```
+2. Note: Vercel is better for static sites; for this app, Render/Railway is highly recommended.
+
+---
+
+## 💻 Local Machine Setup
+1. **Install Node.js** from nodejs.org.
+2. Open terminal in the folder.
+3. `npm install`
+4. `npm run dev`
+5. Visit `http://localhost:5000`
