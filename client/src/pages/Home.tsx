@@ -3,9 +3,11 @@ import { VideoCard } from "@/components/VideoCard";
 import { Navbar } from "@/components/Navbar";
 import { motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
+import { useState } from "react";
 
 export default function Home() {
   const { data: videos, isLoading, error } = useVideos();
+  const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
 
   return (
     <div className="min-h-screen bg-background">
@@ -49,7 +51,18 @@ export default function Home() {
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
           >
             {videos?.map((video) => (
-              <VideoCard key={video.id} video={video} />
+              <VideoCard 
+                key={video.id} 
+                video={video} 
+                isCurrentlyPlaying={activeVideoId === video.id}
+                onPlayStateChange={(isPlaying) => {
+                  if (isPlaying) {
+                    setActiveVideoId(video.id);
+                  } else if (activeVideoId === video.id) {
+                    setActiveVideoId(null);
+                  }
+                }}
+              />
             ))}
           </motion.div>
         )}

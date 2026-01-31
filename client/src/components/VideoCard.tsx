@@ -1,21 +1,31 @@
 import { type Video } from "@shared/schema";
 import { motion } from "framer-motion";
 import { Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 
 interface VideoCardProps {
   video: Video;
   onDelete?: (id: string) => void;
   isAdmin?: boolean;
+  isCurrentlyPlaying?: boolean;
+  onPlayStateChange?: (isPlaying: boolean) => void;
 }
 
-export function VideoCard({ video, onDelete, isAdmin }: VideoCardProps) {
+export function VideoCard({ video, onDelete, isAdmin, isCurrentlyPlaying, onPlayStateChange }: VideoCardProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isHovered, setIsHovered] = useState(false);
+
+  useEffect(() => {
+    if (!isCurrentlyPlaying && videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.currentTime = 0;
+    }
+  }, [isCurrentlyPlaying]);
 
   const handleMouseEnter = () => {
     setIsHovered(true);
     if (videoRef.current) {
+      onPlayStateChange?.(true);
       videoRef.current.play().catch(() => {});
     }
   };
@@ -25,6 +35,7 @@ export function VideoCard({ video, onDelete, isAdmin }: VideoCardProps) {
     if (videoRef.current) {
       videoRef.current.pause();
       videoRef.current.currentTime = 0;
+      onPlayStateChange?.(false);
     }
   };
 
