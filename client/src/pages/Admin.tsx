@@ -149,11 +149,15 @@ function SettingsSection() {
 
   const [confessionHours, setConfessionHours] = useState<number>(24);
   const [replyHours, setReplyHours] = useState<number>(12);
+  const [aboutTitle, setAboutTitle] = useState("");
+  const [aboutContent, setAboutContent] = useState("");
 
   useEffect(() => {
     if (settings) {
       setConfessionHours(settings.confessionExpiryHours);
       setReplyHours(settings.replyExpiryHours);
+      setAboutTitle(settings.aboutTitle);
+      setAboutContent(settings.aboutContent);
     }
   }, [settings]);
 
@@ -162,10 +166,10 @@ function SettingsSection() {
   return (
     <div className="p-6 border border-white/5 rounded-xl bg-card/30 mb-8 space-y-8">
       <h3 className="text-lg font-display mb-6 flex items-center gap-2">
-        <Clock className="w-4 h-4" /> Global Expiry Settings
+        <Clock className="w-4 h-4" /> Global Settings
       </h3>
       
-      <div className="grid md:grid-cols-2 gap-8">
+      <div className="grid md:grid-cols-2 gap-8 border-b border-white/5 pb-8">
         <div className="space-y-2">
           <label className="text-xs text-muted-foreground font-mono uppercase tracking-widest block">Confession Duration (Hours)</label>
           <input
@@ -187,12 +191,41 @@ function SettingsSection() {
         </div>
       </div>
 
+      <div className="space-y-6">
+        <h4 className="text-xs text-muted-foreground font-mono uppercase tracking-[0.2em]">About Page Content</h4>
+        
+        <div className="space-y-2">
+          <label className="text-[10px] text-muted-foreground/50 font-mono uppercase block">Title</label>
+          <input
+            value={aboutTitle}
+            onChange={(e) => setAboutTitle(e.target.value)}
+            className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 focus:outline-none focus:border-white/30 font-mono"
+            placeholder="About Heartbroken"
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label className="text-[10px] text-muted-foreground/50 font-mono uppercase block">Body Content</label>
+          <textarea
+            value={aboutContent}
+            onChange={(e) => setAboutContent(e.target.value)}
+            className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 focus:outline-none focus:border-white/30 font-mono min-h-[150px] resize-none"
+            placeholder="Write the sanctuary's story..."
+          />
+        </div>
+      </div>
+
       <button
-        onClick={() => updateSettings({ confessionExpiryHours: confessionHours, replyExpiryHours: replyHours })}
+        onClick={() => updateSettings({ 
+          confessionExpiryHours: confessionHours, 
+          replyExpiryHours: replyHours,
+          aboutTitle,
+          aboutContent
+        })}
         disabled={isPending}
         className="px-8 py-3 bg-white text-black text-xs font-bold uppercase tracking-widest rounded-lg hover:bg-white/90 transition-all disabled:opacity-50 block ml-auto"
       >
-        {isPending ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Sync Settings"}
+        {isPending ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Sync Global Settings"}
       </button>
     </div>
   );

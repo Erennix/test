@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { insertConfessionSchema, insertVideoSchema, videoSchema, confessionSchema } from './schema';
+import { insertConfessionSchema, insertVideoSchema, videoSchema, confessionSchema, settingsSchema } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -89,15 +89,15 @@ export const api = {
       method: 'GET' as const,
       path: '/api/settings',
       responses: {
-        200: z.object({ confessionExpiryHours: z.number(), replyExpiryHours: z.number() }),
+        200: settingsSchema,
       },
     },
     update: {
       method: 'POST' as const,
       path: '/api/settings',
-      input: z.object({ confessionExpiryHours: z.number(), replyExpiryHours: z.number() }),
+      input: settingsSchema,
       responses: {
-        200: z.object({ confessionExpiryHours: z.number(), replyExpiryHours: z.number() }),
+        200: settingsSchema,
         401: errorSchemas.unauthorized,
       },
     },

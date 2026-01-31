@@ -53,7 +53,12 @@ Open `client/src/components/VideoCard.tsx`.
 - **Admin Panel:** You can now edit both **Confession** and **Reply** durations live in the **Settings** tab.
 - **Code Default:** To change the default hours for new installations, edit `this.settings = { confessionExpiryHours: 24, replyExpiryHours: 12 }` in `server/storage.ts`.
 
-### 3. Replies Feature
+### 3. About Page
+- **Editing Content:** You can edit the **About Us** title and content directly in the Admin Panel's **Settings** tab.
+- **Project Structure:** The page code is located in `client/src/pages/About.tsx`.
+- **Navigation:** To remove it from the menu, edit `links` in `client/src/components/Navbar.tsx`.
+
+### 4. Replies Feature
 - Users can now reply to any confession.
 - To change the reply character limit (currently 300), edit `replySchema` in `shared/schema.ts`.
 - The logic for saving replies is in `createReply` inside `server/storage.ts`.

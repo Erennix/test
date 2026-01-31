@@ -1,4 +1,4 @@
-import { Video, Confession, InsertVideo, InsertConfession } from "@shared/schema";
+import { Video, Confession, InsertVideo, InsertConfession, Settings } from "@shared/schema";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -11,27 +11,32 @@ export interface IStorage {
   deleteConfession(id: string): Promise<void>;
   createReply(confessionId: string, content: string): Promise<Confession>;
 
-  getSettings(): Promise<{ confessionExpiryHours: number; replyExpiryHours: number }>;
-  updateSettings(settings: { confessionExpiryHours: number; replyExpiryHours: number }): Promise<{ confessionExpiryHours: number; replyExpiryHours: number }>;
+  getSettings(): Promise<Settings>;
+  updateSettings(settings: Settings): Promise<Settings>;
 }
 
 export class MemStorage implements IStorage {
   private videos: Map<string, Video>;
   private confessions: Map<string, Confession>;
-  private settings: { confessionExpiryHours: number; replyExpiryHours: number };
+  private settings: Settings;
 
   constructor() {
     this.videos = new Map();
     this.confessions = new Map();
-    this.settings = { confessionExpiryHours: 24, replyExpiryHours: 12 }; // Defaults
+    this.settings = { 
+      confessionExpiryHours: 24, 
+      replyExpiryHours: 12,
+      aboutTitle: "About Heartbroken",
+      aboutContent: "This is a place for the fragmented. A sanctuary for the echoes of what was, and the whispers of what could have been. Anonymous. Ephemeral. Necessary."
+    };
     console.log("Using In-Memory Storage for improved reliability");
   }
 
-  async getSettings(): Promise<{ confessionExpiryHours: number; replyExpiryHours: number }> {
+  async getSettings(): Promise<Settings> {
     return this.settings;
   }
 
-  async updateSettings(settings: { confessionExpiryHours: number; replyExpiryHours: number }): Promise<{ confessionExpiryHours: number; replyExpiryHours: number }> {
+  async updateSettings(settings: Settings): Promise<Settings> {
     this.settings = settings;
     return this.settings;
   }

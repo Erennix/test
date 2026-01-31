@@ -30,9 +30,11 @@ export const insertVideoSchema = videoSchema.pick({ title: true });
 export const insertConfessionSchema = confessionSchema.pick({ content: true });
 export const insertReplySchema = replySchema.pick({ content: true, confessionId: true });
 
-export type Video = z.infer<typeof videoSchema>;
-export type Confession = z.infer<typeof confessionSchema>;
-export type Reply = z.infer<typeof replySchema>;
-export type InsertVideo = z.infer<typeof insertVideoSchema>;
-export type InsertConfession = z.infer<typeof insertConfessionSchema>;
-export type InsertReply = z.infer<typeof insertReplySchema>;
+export const settingsSchema = z.object({
+  confessionExpiryHours: z.number(),
+  replyExpiryHours: z.number(),
+  aboutTitle: z.string().default("About Heartbroken"),
+  aboutContent: z.string().default("This is a place for the fragmented. A sanctuary for the echoes of what was, and the whispers of what could have been. Anonymous. Ephemeral. Necessary."),
+});
+
+export type Settings = z.infer<typeof settingsSchema>;
