@@ -1,99 +1,86 @@
-# Heartbroken - Comprehensive Customization & Setup Guide
+# Heartbroken - Ultimate Customization & Setup Guide
 
-This guide will help you run this project on your local machine, deploy it to various web hosting platforms, and **edit every part of the application**.
-
----
-
-## 🎨 How to Edit the Visuals (Style & Colors)
-
-The entire "look" of the site is controlled in `client/src/index.css`.
-
-### 1. Changing the Colors (Aesthetic)
-Look for the `:root` block at the top of `client/src/index.css`. We use HSL (Hue, Saturation, Lightness).
-- **Background:** Change `--background`. Currently `240 10% 4%` (Midnight).
-- **Primary Color (Accents):** Change `--primary`. Currently `0 40% 20%` (Dried Blood Red).
-- **Text Color:** Change `--foreground`.
-- **Borders:** Change `--border`.
-
-### 2. Changing the Fonts
-In `client/src/index.css`, look for:
-- `--font-display`: This controls headings (Video titles, large text). It's set to 'Playfair Display'.
-- `--font-mono`: This controls body text and buttons. It's set to 'Courier Prime'.
-To change these, update the `@import` at the top of the file and the variable names.
-
-### 3. Modifying the "Scanline" / Retro Effect
-Open `client/src/components/VideoCard.tsx`.
-- Look for the `div` with `Scanline overlay for aesthetic`.
-- You can adjust the `opacity` or remove the `div` entirely if you want a cleaner video look.
+This guide covers how to run, deploy, and **edit every single part** of the HEARTBROKEN website.
 
 ---
 
-## ⚙️ How to Edit Functionality (Backend)
+## 🎨 Visuals & Branding (The "Vibe")
 
-### 1. Admin Password & Security
-Open `config.json` in the root folder.
-- `adminPassword`: Change this to whatever you want your login to be.
-- `sessionSecret`: Change this to a random long string to keep logins secure.
+The site's mood is controlled primarily in `client/src/index.css`.
 
-### 2. Storage (Where data goes)
-Open `server/storage.ts`.
-- Currently, the app uses **MemStorage** (In-Memory). This is fast but clears when the server restarts.
-- If you want to use a database locally, you can modify the `RedisStorage` class in that same file to connect to your local Redis instance.
+### 1. Colors & Theme
+Look for the `:root` section in `client/src/index.css`.
+- **Background:** `--background` (Midnight blue/black).
+- **Accents (Red):** `--primary` (Dried blood red). Change the HSL values to make it brighter or darker.
+- **Text:** `--foreground`.
+- **Grain Effect:** Look for `background-image` in the `body` tag to adjust the subtle noise/static overlay.
 
-### 3. Video Upload Settings
-Open `server/routes.ts`.
-- **Max File Size:** By default, it's unlimited. To add a limit (e.g., 100MB), add `limits: { fileSize: 100 * 1024 * 1024 }` inside the `multer({...})` configuration.
-- **Allowed Formats:** Currently only `.mp4` is allowed. You can change this in the `fileFilter` section of `multer`.
+### 2. Fonts
+- **Headings:** Change `--font-display`.
+- **Body/System:** Change `--font-mono`.
+- *To add a new font:* Add the Google Fonts `@import` at the top of the file first.
 
 ---
 
-## 🖼️ How to Edit the Pages (Frontend)
+## ✍️ Text, Headings & Content
 
-### 1. The Home Page (Video Gallery)
+### 1. Homepage Titles & Descriptions
 Open `client/src/pages/Home.tsx`.
-- Change the `<h1>` text to rename your site.
-- Adjust the grid layout (currently `grid-cols-1 md:grid-cols-2 lg:grid-cols-3`).
+- Find `<motion.h1>` to change "**Digital Yearning**".
+- Find `<motion.p>` to change the sub-text description.
 
-### 2. The Confession Page
+### 2. Confession Page Text
 Open `client/src/pages/Confess.tsx`.
-- Change the placeholder text in the textarea: `placeholder="What's weighing on your heart?"`.
-- Edit the description text to set the tone for your users.
+- Change the heading ("**Release your fragments**").
+- Change the `placeholder` in the `<Textarea>` ("**What's weighing on your heart?**").
 
-### 3. Navigation Bar
+### 3. Navigation Links
 Open `client/src/components/Navbar.tsx`.
-- You can change the order of links or add new ones here.
+- Change the logo text ("**HEARTBROKEN**").
+- Rename menu items (Home, Confess, Admin).
 
 ---
 
-## 🚀 Deployment Guide
+## ⚙️ Features & Functionality
 
-### Railway / Render (Easiest for Node.js)
-1. Upload your code to GitHub.
-2. Connect the repo to Railway/Render.
-3. Set Environment Variables:
-   - `NODE_ENV`: `production`
-   - `PORT`: `5000`
-4. Build Command: `npm run build`
-5. Start Command: `npm run start`
+### 1. Video Playback (Autoplay & Audio)
+Open `client/src/components/VideoCard.tsx`.
+- **Disable Autoplay:** Remove `autoPlay` from the `<video>` tag.
+- **Mute by Default:** Add `muted` back to the `<video>` tag.
+- **Scanlines:** To remove the "retro" lines over videos, delete the `div` with the comment `Scanline overlay`.
 
-### Vercel
-1. Create a `vercel.json` in the root:
-   ```json
-   {
-     "version": 2,
-     "builds": [
-       { "src": "server/index.ts", "use": "@vercel/node" },
-       { "src": "package.json", "use": "@vercel/static-build", "config": { "distDir": "dist/public" } }
-     ]
-   }
-   ```
-2. Note: Vercel is better for static sites; for this app, Render/Railway is highly recommended.
+### 2. Confession Expiry (Duration)
+- **Admin Panel:** You can now edit this live in the **Settings** tab.
+- **Code Default:** To change the default hours for new installations, edit `this.settings = { confessionExpiryHours: 24 }` in `server/storage.ts`.
+
+### 3. Admin Security
+Open `config.json`.
+- **Password:** Change `"adminPassword"`.
+- **Secret:** Change `"sessionSecret"`.
+
+### 4. Upload Limits
+Open `server/routes.ts`.
+- Look for the `upload` variable. Add `limits: { fileSize: 100 * 1024 * 1024 }` to set a 100MB limit.
 
 ---
 
-## 💻 Local Machine Setup
-1. **Install Node.js** from nodejs.org.
-2. Open terminal in the folder.
-3. `npm install`
-4. `npm run dev`
-5. Visit `http://localhost:5000`
+## 🚀 Local Setup & Deployment
+
+### Local Machine
+1. Install [Node.js](https://nodejs.org/).
+2. Run `npm install` in the project folder.
+3. Run `npm run dev` to start.
+4. Open `http://localhost:5000`.
+
+### Deployment (Hosting)
+- **Railway/Render (Recommended):** Connect your GitHub. Set `NODE_ENV=production` and `PORT=5000`. Use `npm run build` for build and `npm run start` for start.
+- **Vercel/Netlify:** Better for static parts, but since this has a backend (Express), use a Node-friendly host like Render or Railway for the easiest setup.
+
+---
+
+## 📂 Project Structure Map
+- `client/src/pages/`: The main screens (Home, Admin, Confess).
+- `client/src/components/`: Parts of the screens (Video cards, Navbar).
+- `server/routes.ts`: The logic for uploading and deleting.
+- `server/storage.ts`: Where the data is saved (currently In-Memory).
+- `shared/schema.ts`: The "rules" for what a video or confession looks like.
