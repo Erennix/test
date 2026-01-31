@@ -14,6 +14,7 @@ export const confessionSchema = z.object({
   id: z.string(),
   content: z.string().min(1, "Content is required").max(500, "Confession is too long"),
   createdAt: z.string().or(z.date()).transform(val => new Date(val).toISOString()),
+  expiresAt: z.string().optional(),
 });
 
 export const insertVideoSchema = videoSchema.pick({ title: true });

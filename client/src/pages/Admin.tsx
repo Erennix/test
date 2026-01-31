@@ -5,13 +5,15 @@ import { Navbar } from "@/components/Navbar";
 import { VideoCard } from "@/components/VideoCard";
 import { ConfessionCard } from "@/components/ConfessionCard";
 import { useToast } from "@/hooks/use-toast";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
-import { Loader2, Upload, Lock, LogOut } from "lucide-react";
+import { Loader2, Upload, Lock, LogOut, Clock } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { api } from "@shared/routes";
 
 // Login Form Component
 function LoginForm() {
@@ -118,6 +120,68 @@ function UploadSection() {
   );
 }
 
+function SettingsSection() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const { data: settings, isLoading } = useQuery({
+    queryKey: [api.settings.get.path],
+    queryFn: async () => {
+      const res = await fetch(api.settings.get.path);
+      return res.json();
+    }
+  });
+
+  const { mutate: updateSettings, isPending } = useMutation({
+    mutationFn: async (hours: number) => {
+      const res = await fetch(api.settings.update.path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confessionExpiryHours: hours }),
+      });
+      if (!res.ok) throw new Error("Failed to update settings");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.settings.get.path] });
+      toast({ title: "Success", description: "Expiry settings updated" });
+    }
+  });
+
+  const [hours, setHours] = useState<number>(24);
+
+  useEffect(() => {
+    if (settings) setHours(settings.confessionExpiryHours);
+  }, [settings]);
+
+  if (isLoading) return <Loader2 className="animate-spin" />;
+
+  return (
+    <div className="p-6 border border-white/5 rounded-xl bg-card/30 mb-8">
+      <h3 className="text-lg font-display mb-6 flex items-center gap-2">
+        <Clock className="w-4 h-4" /> Confession Expiry Settings
+      </h3>
+      <div className="flex items-center gap-4">
+        <div className="flex-1">
+          <label className="text-xs text-muted-foreground font-mono mb-2 block">DURATION (HOURS)</label>
+          <input
+            type="number"
+            value={hours}
+            onChange={(e) => setHours(parseInt(e.target.value))}
+            className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 focus:outline-none focus:border-white/30"
+          />
+        </div>
+        <button
+          onClick={() => updateSettings(hours)}
+          disabled={isPending}
+          className="px-6 py-2 bg-white text-black text-sm font-bold rounded-lg hover:bg-white/90 transition-colors disabled:opacity-50 self-end"
+        >
+          {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save Settings"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // Main Admin Dashboard
 export default function Admin() {
   const { data: user, isLoading: userLoading } = useUser();
@@ -155,6 +219,7 @@ export default function Admin() {
           <TabsList className="bg-white/5 border border-white/10 mb-8">
             <TabsTrigger value="videos" className="data-[state=active]:bg-white/10">Videos & Uploads</TabsTrigger>
             <TabsTrigger value="confessions" className="data-[state=active]:bg-white/10">Confessions</TabsTrigger>
+            <TabsTrigger value="settings" className="data-[state=active]:bg-white/10">Settings</TabsTrigger>
           </TabsList>
 
           <TabsContent value="videos">
@@ -186,6 +251,10 @@ export default function Admin() {
                 ))}
               </AnimatePresence>
             </div>
+          </TabsContent>
+
+          <TabsContent value="settings">
+            <SettingsSection />
           </TabsContent>
         </Tabs>
       </main>

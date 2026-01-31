@@ -74,6 +74,24 @@ export const api = {
       },
     },
   },
+  settings: {
+    get: {
+      method: 'GET' as const,
+      path: '/api/settings',
+      responses: {
+        200: z.object({ confessionExpiryHours: z.number() }),
+      },
+    },
+    update: {
+      method: 'POST' as const,
+      path: '/api/settings',
+      input: z.object({ confessionExpiryHours: z.number() }),
+      responses: {
+        200: z.object({ confessionExpiryHours: z.number() }),
+        401: errorSchemas.unauthorized,
+      },
+    },
+  },
   auth: {
     login: {
       method: 'POST' as const,

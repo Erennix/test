@@ -112,7 +112,7 @@ export async function registerRoutes(
   );
 
   app.delete(api.videos.delete.path, isAdmin, async (req, res) => {
-    const { id } = req.params;
+    const id = req.params.id as string;
     await storage.deleteVideo(id);
     res.status(204).send();
   });
@@ -139,9 +139,30 @@ export async function registerRoutes(
   });
 
   app.delete(api.confessions.delete.path, isAdmin, async (req, res) => {
-    const { id } = req.params;
+    const id = req.params.id as string;
     await storage.deleteConfession(id);
     res.status(204).send();
+  });
+
+  // Settings Routes
+  app.get(api.settings.get.path, async (req, res) => {
+    const settings = await storage.getSettings();
+    res.json(settings);
+  });
+
+  app.post(api.settings.update.path, isAdmin, async (req, res) => {
+    try {
+      const input = api.settings.update.input.parse(req.body);
+      const settings = await storage.updateSettings(input);
+      res.json(settings);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        res.status(400).json({
+          message: err.errors[0].message,
+          field: err.errors[0].path.join('.'),
+        });
+      }
+    }
   });
 
   return httpServer;
