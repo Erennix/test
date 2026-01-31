@@ -73,21 +73,31 @@ export const api = {
         404: errorSchemas.notFound,
       },
     },
+    reply: {
+      method: 'POST' as const,
+      path: '/api/confessions/:id/replies',
+      input: z.object({ content: z.string().min(1).max(300) }),
+      responses: {
+        201: confessionSchema,
+        400: errorSchemas.validation,
+        404: errorSchemas.notFound,
+      },
+    },
   },
   settings: {
     get: {
       method: 'GET' as const,
       path: '/api/settings',
       responses: {
-        200: z.object({ confessionExpiryHours: z.number() }),
+        200: z.object({ confessionExpiryHours: z.number(), replyExpiryHours: z.number() }),
       },
     },
     update: {
       method: 'POST' as const,
       path: '/api/settings',
-      input: z.object({ confessionExpiryHours: z.number() }),
+      input: z.object({ confessionExpiryHours: z.number(), replyExpiryHours: z.number() }),
       responses: {
-        200: z.object({ confessionExpiryHours: z.number() }),
+        200: z.object({ confessionExpiryHours: z.number(), replyExpiryHours: z.number() }),
         401: errorSchemas.unauthorized,
       },
     },

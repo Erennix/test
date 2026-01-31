@@ -49,9 +49,14 @@ Open `client/src/components/VideoCard.tsx`.
 - **Mute by Default:** Add `muted` back to the `<video>` tag.
 - **Scanlines:** To remove the "retro" lines over videos, delete the `div` with the comment `Scanline overlay`.
 
-### 2. Confession Expiry (Duration)
-- **Admin Panel:** You can now edit this live in the **Settings** tab.
-- **Code Default:** To change the default hours for new installations, edit `this.settings = { confessionExpiryHours: 24 }` in `server/storage.ts`.
+### 2. Confession & Reply Expiry (Duration)
+- **Admin Panel:** You can now edit both **Confession** and **Reply** durations live in the **Settings** tab.
+- **Code Default:** To change the default hours for new installations, edit `this.settings = { confessionExpiryHours: 24, replyExpiryHours: 12 }` in `server/storage.ts`.
+
+### 3. Replies Feature
+- Users can now reply to any confession.
+- To change the reply character limit (currently 300), edit `replySchema` in `shared/schema.ts`.
+- The logic for saving replies is in `createReply` inside `server/storage.ts`.
 
 ### 3. Admin Security
 Open `config.json`.

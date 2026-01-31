@@ -138,6 +138,20 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/confessions/:id/replies", async (req, res) => {
+    try {
+      const id = req.params.id as string;
+      const { content } = req.body;
+      if (!content || typeof content !== "string") {
+        return res.status(400).json({ message: "Content is required" });
+      }
+      const confession = await storage.createReply(id, content);
+      res.status(201).json(confession);
+    } catch (err: any) {
+      res.status(err.message === "Confession not found" ? 404 : 500).json({ message: err.message });
+    }
+  });
+
   app.delete(api.confessions.delete.path, isAdmin, async (req, res) => {
     const id = req.params.id as string;
     await storage.deleteConfession(id);

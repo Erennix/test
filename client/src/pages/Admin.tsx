@@ -132,11 +132,11 @@ function SettingsSection() {
   });
 
   const { mutate: updateSettings, isPending } = useMutation({
-    mutationFn: async (hours: number) => {
+    mutationFn: async (values: { confessionExpiryHours: number; replyExpiryHours: number }) => {
       const res = await fetch(api.settings.update.path, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ confessionExpiryHours: hours }),
+        body: JSON.stringify(values),
       });
       if (!res.ok) throw new Error("Failed to update settings");
       return res.json();
@@ -147,37 +147,53 @@ function SettingsSection() {
     }
   });
 
-  const [hours, setHours] = useState<number>(24);
+  const [confessionHours, setConfessionHours] = useState<number>(24);
+  const [replyHours, setReplyHours] = useState<number>(12);
 
   useEffect(() => {
-    if (settings) setHours(settings.confessionExpiryHours);
+    if (settings) {
+      setConfessionHours(settings.confessionExpiryHours);
+      setReplyHours(settings.replyExpiryHours);
+    }
   }, [settings]);
 
   if (isLoading) return <Loader2 className="animate-spin" />;
 
   return (
-    <div className="p-6 border border-white/5 rounded-xl bg-card/30 mb-8">
+    <div className="p-6 border border-white/5 rounded-xl bg-card/30 mb-8 space-y-8">
       <h3 className="text-lg font-display mb-6 flex items-center gap-2">
-        <Clock className="w-4 h-4" /> Confession Expiry Settings
+        <Clock className="w-4 h-4" /> Global Expiry Settings
       </h3>
-      <div className="flex items-center gap-4">
-        <div className="flex-1">
-          <label className="text-xs text-muted-foreground font-mono mb-2 block">DURATION (HOURS)</label>
+      
+      <div className="grid md:grid-cols-2 gap-8">
+        <div className="space-y-2">
+          <label className="text-xs text-muted-foreground font-mono uppercase tracking-widest block">Confession Duration (Hours)</label>
           <input
             type="number"
-            value={hours}
-            onChange={(e) => setHours(parseInt(e.target.value))}
-            className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 focus:outline-none focus:border-white/30"
+            value={confessionHours}
+            onChange={(e) => setConfessionHours(parseInt(e.target.value) || 0)}
+            className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 focus:outline-none focus:border-white/30 font-mono"
           />
         </div>
-        <button
-          onClick={() => updateSettings(hours)}
-          disabled={isPending}
-          className="px-6 py-2 bg-white text-black text-sm font-bold rounded-lg hover:bg-white/90 transition-colors disabled:opacity-50 self-end"
-        >
-          {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save Settings"}
-        </button>
+
+        <div className="space-y-2">
+          <label className="text-xs text-muted-foreground font-mono uppercase tracking-widest block">Reply Duration (Hours)</label>
+          <input
+            type="number"
+            value={replyHours}
+            onChange={(e) => setReplyHours(parseInt(e.target.value) || 0)}
+            className="w-full bg-black/20 border border-white/10 rounded-lg px-4 py-2 focus:outline-none focus:border-white/30 font-mono"
+          />
+        </div>
       </div>
+
+      <button
+        onClick={() => updateSettings({ confessionExpiryHours: confessionHours, replyExpiryHours: replyHours })}
+        disabled={isPending}
+        className="px-8 py-3 bg-white text-black text-xs font-bold uppercase tracking-widest rounded-lg hover:bg-white/90 transition-all disabled:opacity-50 block ml-auto"
+      >
+        {isPending ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : "Sync Settings"}
+      </button>
     </div>
   );
 }

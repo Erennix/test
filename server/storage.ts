@@ -9,28 +9,29 @@ export interface IStorage {
   getConfessions(): Promise<Confession[]>;
   createConfession(confession: InsertConfession): Promise<Confession>;
   deleteConfession(id: string): Promise<void>;
+  createReply(confessionId: string, content: string): Promise<Confession>;
 
-  getSettings(): Promise<{ confessionExpiryHours: number }>;
-  updateSettings(settings: { confessionExpiryHours: number }): Promise<{ confessionExpiryHours: number }>;
+  getSettings(): Promise<{ confessionExpiryHours: number; replyExpiryHours: number }>;
+  updateSettings(settings: { confessionExpiryHours: number; replyExpiryHours: number }): Promise<{ confessionExpiryHours: number; replyExpiryHours: number }>;
 }
 
 export class MemStorage implements IStorage {
   private videos: Map<string, Video>;
   private confessions: Map<string, Confession>;
-  private settings: { confessionExpiryHours: number };
+  private settings: { confessionExpiryHours: number; replyExpiryHours: number };
 
   constructor() {
     this.videos = new Map();
     this.confessions = new Map();
-    this.settings = { confessionExpiryHours: 24 }; // Default 24 hours
+    this.settings = { confessionExpiryHours: 24, replyExpiryHours: 12 }; // Defaults
     console.log("Using In-Memory Storage for improved reliability");
   }
 
-  async getSettings(): Promise<{ confessionExpiryHours: number }> {
+  async getSettings(): Promise<{ confessionExpiryHours: number; replyExpiryHours: number }> {
     return this.settings;
   }
 
-  async updateSettings(settings: { confessionExpiryHours: number }): Promise<{ confessionExpiryHours: number }> {
+  async updateSettings(settings: { confessionExpiryHours: number; replyExpiryHours: number }): Promise<{ confessionExpiryHours: number; replyExpiryHours: number }> {
     this.settings = settings;
     return this.settings;
   }
@@ -59,18 +60,22 @@ export class MemStorage implements IStorage {
 
   async getConfessions(): Promise<Confession[]> {
     const now = new Date();
-    // Filter out expired confessions
     const allConfessions = Array.from(this.confessions.values());
+    
+    // Filter and cleanup
     const validConfessions = allConfessions.filter(c => {
-      if (!c.expiresAt) return true;
-      return new Date(c.expiresAt) > now;
-    });
-
-    // Cleanup expired confessions from map
-    allConfessions.forEach(c => {
-      if (c.expiresAt && new Date(c.expiresAt) <= now) {
+      const isExpired = c.expiresAt && new Date(c.expiresAt) <= now;
+      if (isExpired) {
         this.confessions.delete(c.id);
+        return false;
       }
+      
+      // Also filter expired replies within valid confessions
+      c.replies = c.replies.filter(r => {
+        return !r.expiresAt || new Date(r.expiresAt) > now;
+      });
+      
+      return true;
     });
 
     return validConfessions.sort((a, b) => 
@@ -88,8 +93,28 @@ export class MemStorage implements IStorage {
       content: insertConfession.content,
       createdAt: createdAt.toISOString(),
       expiresAt: expiresAt.toISOString(),
+      replies: [],
     };
     this.confessions.set(id, confession);
+    return confession;
+  }
+
+  async createReply(confessionId: string, content: string): Promise<Confession> {
+    const confession = this.confessions.get(confessionId);
+    if (!confession) throw new Error("Confession not found");
+
+    const createdAt = new Date();
+    const expiresAt = new Date(createdAt.getTime() + this.settings.replyExpiryHours * 60 * 60 * 1000);
+
+    const reply = {
+      id: randomUUID(),
+      confessionId,
+      content,
+      createdAt: createdAt.toISOString(),
+      expiresAt: expiresAt.toISOString(),
+    };
+
+    confession.replies.push(reply);
     return confession;
   }
 
