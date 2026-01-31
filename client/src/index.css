@@ -9,33 +9,33 @@
   --font-mono: 'Courier Prime', monospace;
 
   /* HSL Values */
-  --background: 0 0% 5%;       /* #0d0d0d */
-  --foreground: 0 0% 90%;      /* #e6e6e6 */
+  --background: 240 10% 4%;       /* Deepest midnight blue/black */
+  --foreground: 0 0% 85%;         /* Muted white */
   
-  --card: 0 0% 8%;
-  --card-foreground: 0 0% 90%;
+  --card: 240 10% 6%;
+  --card-foreground: 0 0% 85%;
   
-  --popover: 0 0% 8%;
-  --popover-foreground: 0 0% 90%;
+  --popover: 240 10% 6%;
+  --popover-foreground: 0 0% 85%;
   
-  --primary: 0 100% 25%;       /* Deep Red #800000 */
-  --primary-foreground: 0 0% 95%;
+  --primary: 0 40% 20%;           /* Desaturated, dried-blood red */
+  --primary-foreground: 0 0% 90%;
   
-  --secondary: 0 0% 15%;
-  --secondary-foreground: 0 0% 90%;
+  --secondary: 240 5% 10%;        /* Cold dark gray */
+  --secondary-foreground: 240 5% 70%;
   
-  --muted: 0 0% 15%;
-  --muted-foreground: 0 0% 60%;
+  --muted: 240 5% 10%;
+  --muted-foreground: 240 5% 50%;
   
-  --accent: 0 100% 20%;
-  --accent-foreground: 0 0% 95%;
+  --accent: 0 30% 15%;            /* Even more muted red accent */
+  --accent-foreground: 0 0% 90%;
   
-  --destructive: 0 60% 30%;
+  --destructive: 0 50% 25%;
   --destructive-foreground: 0 0% 98%;
 
-  --border: 0 0% 20%;
-  --input: 0 0% 15%;
-  --ring: 0 100% 30%;
+  --border: 240 5% 15%;
+  --input: 240 5% 12%;
+  --ring: 0 40% 25%;
   
   --radius: 0.25rem;
 }
