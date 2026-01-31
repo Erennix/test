@@ -15,13 +15,18 @@ export function VideoCard({ video, onDelete, isAdmin }: VideoCardProps) {
 
   const handleMouseEnter = () => {
     setIsHovered(true);
-    videoRef.current?.play().catch(() => {});
+    if (videoRef.current) {
+      videoRef.current.muted = true;
+      videoRef.current.play().catch(() => {});
+    }
   };
 
   const handleMouseLeave = () => {
     setIsHovered(false);
-    videoRef.current?.pause();
-    if (videoRef.current) videoRef.current.currentTime = 0;
+    if (videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.currentTime = 0;
+    }
   };
 
   return (
@@ -30,7 +35,7 @@ export function VideoCard({ video, onDelete, isAdmin }: VideoCardProps) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
       layout
-      className="relative group bg-card rounded-xl overflow-hidden shadow-lg border border-border/50 hover:border-primary/30 transition-all duration-500"
+      className="relative group bg-card rounded-xl overflow-hidden shadow-lg border border-border/50 hover:border-primary/30 transition-all duration-500 cursor-pointer"
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
@@ -41,7 +46,8 @@ export function VideoCard({ video, onDelete, isAdmin }: VideoCardProps) {
           className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-700"
           loop
           playsInline
-          controls={isHovered}
+          autoPlay
+          muted
         />
         
         {/* Scanline overlay for aesthetic */}
