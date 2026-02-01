@@ -94,7 +94,7 @@ export function ConfessionCard({ confession, onDelete, isAdmin }: ConfessionCard
                     onChange={(e) => setReplyContent(e.target.value)}
                     placeholder="Reply to this soul..."
                     className="w-full bg-black/40 border border-white/5 rounded p-3 text-xs font-mono focus:outline-none focus:border-primary/30 min-h-[60px] resize-none"
-                    maxLength={300}
+                    maxLength={150}
                   />
                   <button
                     onClick={() => submitReply()}

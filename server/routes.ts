@@ -9,6 +9,15 @@ import express from "express";
 import config from "./config";
 import session from "express-session";
 import { z } from "zod";
+import { sanitizeUserText } from "./security/sanitize";
+import helmet from "helmet";
+import {
+  confessionLimiter,
+  replyLimiter,
+  authLimiter,
+} from "./security/rateLimit";
+
+
 
 // Ensure uploads directory exists
 const uploadsDir = path.join(process.cwd(), "uploads");
@@ -49,6 +58,47 @@ export async function registerRoutes(
     })
   );
 
+  app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'", "blob:", "data:"],
+
+        scriptSrc: [
+          "'self'",
+          "'unsafe-inline'", // React/Vite bootstrap
+          "'unsafe-eval'",   // Vite HMR
+          "blob:",
+        ],
+
+        styleSrc: [
+          "'self'",
+          "'unsafe-inline'", // Tailwind / inline styles
+          "blob:",
+        ],
+
+        imgSrc: ["'self'", "data:", "blob:"],
+        mediaSrc: ["'self'", "blob:"],
+
+        connectSrc: [
+          "'self'",
+          "ws:",             // Vite HMR
+          "http:",
+          "https:",
+        ],
+
+        fontSrc: ["'self'", "data:"],
+
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        frameAncestors: ["'none'"],
+      },
+    },
+  })
+);
+
+
+
   // Serve uploaded files
   app.use("/uploads", express.static(uploadsDir));
 
@@ -62,20 +112,20 @@ export async function registerRoutes(
   };
 
   // Auth Routes
-  app.post(api.auth.login.path, (req, res) => {
+  app.post(
+  api.auth.login.path,
+  authLimiter,
+  (req, res) => {
     const { password } = req.body;
+
     if (password === config.adminPassword) {
       (req.session as any).isAdmin = true;
       res.json({ success: true });
     } else {
       res.status(401).json({ message: "Invalid password" });
     }
-  });
-
-  app.post(api.auth.logout.path, (req, res) => {
-    (req.session as any).isAdmin = false;
-    res.json({});
-  });
+  }
+);
 
   app.get(api.auth.check.path, (req, res) => {
     res.json({ isAdmin: !!(req.session as any).isAdmin });
@@ -124,59 +174,112 @@ export async function registerRoutes(
     res.json(confessions);
   });
 
-  app.post(api.confessions.create.path, async (req, res) => {
-    try {
-      const input = api.confessions.create.input.parse(req.body);
+  app.post(
+  api.confessions.create.path,
+  confessionLimiter,
+  async (req, res) => {
+try {
+  const input = api.confessions.create.input.parse(req.body);
 
-      // Filter words check
-      const filterWords = (config as any).filterWords || [];
-      const containsFilterWord = filterWords.some((word: string) => 
-        input.content.toLowerCase().includes(word.toLowerCase())
-      );
-      
-      if (containsFilterWord) {
-        return res.status(400).json({
-          message: "Your confession contains forbidden words.",
-          field: "content"
-        });
-      }
+  // 1️⃣ Sanitize FIRST
+  const cleanContent = sanitizeUserText(input.content);
 
-      const confession = await storage.createConfession(input);
-      res.status(201).json(confession);
-    } catch (err) {
-      if (err instanceof z.ZodError) {
-        res.status(400).json({
-          message: err.errors[0].message,
-          field: err.errors[0].path.join('.'),
-        });
-      }
-    }
+  if (!cleanContent) {
+    return res.status(400).json({
+      message: "Dont try to it BITCH.",
+      field: "content",
+    });
+  }
+
+  if (cleanContent.length > 150) {
+    return res.status(400).json({
+      message: "Confession too long.",
+      field: "content",
+    });
+  }
+
+  // 2️⃣ Filter words AFTER sanitization
+  const filterWords = (config as any).filterWords || [];
+  const containsFilterWord = filterWords.some((word: string) =>
+    cleanContent.toLowerCase().includes(word.toLowerCase())
+  );
+
+  if (containsFilterWord) {
+    return res.status(400).json({
+      message: "Your confession contains forbidden words.",
+      field: "content",
+    });
+  }
+
+  // 3️⃣ Store clean content only
+  const confession = await storage.createConfession({
+    ...input,
+    content: cleanContent,
   });
 
-  app.post("/api/confessions/:id/replies", async (req, res) => {
-    try {
-      const id = req.params.id as string;
-      const { content } = req.body;
-      if (!content || typeof content !== "string") {
-        return res.status(400).json({ message: "Content is required" });
-      }
-
-      // Filter words check
-      const filterWords = (config as any).filterWords || [];
-      const containsFilterWord = filterWords.some((word: string) => 
-        content.toLowerCase().includes(word.toLowerCase())
-      );
-
-      if (containsFilterWord) {
-        return res.status(400).json({ message: "Your reply contains forbidden words." });
-      }
-
-      const confession = await storage.createReply(id, content);
-      res.status(201).json(confession);
-    } catch (err: any) {
-      res.status(err.message === "Confession not found" ? 404 : 500).json({ message: err.message });
-    }
+  res.status(201).json(confession);
+} catch (err) {
+  if (err instanceof z.ZodError) {
+    const firstError = err.errors[0];
+    res.status(400).json({
+      message: firstError.message,
+      field: firstError.path.join("."),
+    });
+  } else {
+    res.status(500).json({ message: "Internal server error" });
+  }
+}
   });
+
+  app.post(
+  "/api/confessions/:id/replies",
+  replyLimiter,
+  async (req, res) => {
+  try {
+    const id = req.params.id as string;
+    const { content } = req.body;
+
+    if (!content || typeof content !== "string") {
+      return res.status(400).json({ message: "Content is required" });
+    }
+
+    // 1️⃣ Sanitize FIRST
+    const cleanContent = sanitizeUserText(content);
+
+    if (!cleanContent) {
+      return res.status(400).json({
+        message: "Reply is empty after sanitization.",
+      });
+    }
+
+    if (cleanContent.length > 300) {
+      return res.status(400).json({
+        message: "Reply too long.",
+      });
+    }
+
+    // 2️⃣ Filter words AFTER sanitization
+    const filterWords = (config as any).filterWords || [];
+    const containsFilterWord = filterWords.some((word: string) =>
+      cleanContent.toLowerCase().includes(word.toLowerCase())
+    );
+
+    if (containsFilterWord) {
+      return res.status(400).json({
+        message: "Your reply contains forbidden words.",
+      });
+    }
+
+    // 3️⃣ Store only clean content
+    const confession = await storage.createReply(id, cleanContent);
+
+    res.status(201).json(confession);
+  } catch (err: any) {
+    res
+      .status(err.message === "Confession not found" ? 404 : 500)
+      .json({ message: err.message });
+  }
+});
 
   app.delete(api.confessions.delete.path, isAdmin, async (req, res) => {
     const id = req.params.id as string;
