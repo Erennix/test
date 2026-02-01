@@ -26,10 +26,11 @@ const upload = multer({
     },
   }),
   fileFilter: (req, file, cb) => {
-    if (file.mimetype === "video/mp4") {
+    const allowedMimeTypes = ["video/mp4", "image/jpeg", "image/png", "image/gif", "image/webp"];
+    if (allowedMimeTypes.includes(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error("Only MP4 files are allowed"));
+      cb(new Error("Only MP4, JPEG, PNG, GIF, and WEBP files are allowed"));
     }
   },
 });

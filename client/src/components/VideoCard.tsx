@@ -14,6 +14,7 @@ interface VideoCardProps {
 export function VideoCard({ video, onDelete, isAdmin, isCurrentlyPlaying, onPlayStateChange }: VideoCardProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isHovered, setIsHovered] = useState(false);
+  const isVideo = video.filename.toLowerCase().endsWith(".mp4");
 
   useEffect(() => {
     if (!isCurrentlyPlaying && videoRef.current) {
@@ -24,7 +25,7 @@ export function VideoCard({ video, onDelete, isAdmin, isCurrentlyPlaying, onPlay
 
   const handleMouseEnter = () => {
     setIsHovered(true);
-    if (videoRef.current) {
+    if (isVideo && videoRef.current) {
       onPlayStateChange?.(true);
       videoRef.current.play().catch(() => {});
     }
@@ -32,7 +33,7 @@ export function VideoCard({ video, onDelete, isAdmin, isCurrentlyPlaying, onPlay
 
   const handleMouseLeave = () => {
     setIsHovered(false);
-    if (videoRef.current) {
+    if (isVideo && videoRef.current) {
       videoRef.current.pause();
       videoRef.current.currentTime = 0;
       onPlayStateChange?.(false);
@@ -50,14 +51,22 @@ export function VideoCard({ video, onDelete, isAdmin, isCurrentlyPlaying, onPlay
       onMouseLeave={handleMouseLeave}
     >
       <div className="aspect-video bg-black relative">
-        <video
-          ref={videoRef}
-          src={`/uploads/${video.filename}`}
-          className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-700"
-          loop
-          playsInline
-          autoPlay
-        />
+        {isVideo ? (
+          <video
+            ref={videoRef}
+            src={`/uploads/${video.filename}`}
+            className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-700"
+            loop
+            playsInline
+            muted
+          />
+        ) : (
+          <img
+            src={`/uploads/${video.filename}`}
+            alt={video.title}
+            className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-700"
+          />
+        )}
         
         {/* Scanline overlay for aesthetic */}
         <div className="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%),linear-gradient(90deg,rgba(255,0,0,0.06),rgba(0,255,0,0.02),rgba(0,0,255,0.06))] z-10 pointer-events-none bg-[length:100%_2px,3px_100%] pointer-events-none" />
