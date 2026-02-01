@@ -5,5 +5,26 @@
   "redisPassword": "toilet",
   "adminPassword": "Jenierose",
   "sessionSecret": "keyboard_cat_secret",
-  "filterWords": ["bading", "badword2", "spam"]
+  "filterWords": [
+    "fuck", "fucking", "fucker", "motherfucker",
+    "shit", "bullshit",
+    "ass", "asshole",
+    "bitch", "bastard",
+    "dick", "cock", "pussy",
+    "whore", "slut",
+    "wtf", "stfu",
+    "puta", "putangina", "tangina", "kingina",
+    "punyeta", "putragis",
+    "gago", "tanga", "ulol",
+    "tarantado", "bwisit",
+    "leche", "lintik",
+    "bobo", "siraulo",
+    "demonyo",
+    "bading",
+    "fck", "f*ck", "f@ck",
+    "dih",
+    "sh1t", "sh!t",
+    "p0ta", "p*t@", "ptngina",
+    "g@g0", "t@ng@", "ul0l"
+  ]
 }
