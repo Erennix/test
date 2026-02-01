@@ -4,5 +4,6 @@
   "redisUser": "default",
   "redisPassword": "toilet",
   "adminPassword": "Jenierose",
-  "sessionSecret": "keyboard_cat_secret"
+  "sessionSecret": "keyboard_cat_secret",
+  "filterWords": ["badword1", "badword2", "spam"]
 }

@@ -127,10 +127,24 @@ export async function registerRoutes(
   app.post(api.confessions.create.path, async (req, res) => {
     try {
       const input = api.confessions.create.input.parse(req.body);
+
+      // Filter words check
+      const filterWords = (config as any).filterWords || [];
+      const containsFilterWord = filterWords.some((word: string) => 
+        input.content.toLowerCase().includes(word.toLowerCase())
+      );
+      
+      if (containsFilterWord) {
+        return res.status(400).json({
+          message: "Your confession contains forbidden words.",
+          field: "content"
+        });
+      }
+
       const confession = await storage.createConfession(input);
       res.status(201).json(confession);
     } catch (err) {
-       if (err instanceof z.ZodError) {
+      if (err instanceof z.ZodError) {
         res.status(400).json({
           message: err.errors[0].message,
           field: err.errors[0].path.join('.'),
@@ -146,6 +160,17 @@ export async function registerRoutes(
       if (!content || typeof content !== "string") {
         return res.status(400).json({ message: "Content is required" });
       }
+
+      // Filter words check
+      const filterWords = (config as any).filterWords || [];
+      const containsFilterWord = filterWords.some((word: string) => 
+        content.toLowerCase().includes(word.toLowerCase())
+      );
+
+      if (containsFilterWord) {
+        return res.status(400).json({ message: "Your reply contains forbidden words." });
+      }
+
       const confession = await storage.createReply(id, content);
       res.status(201).json(confession);
     } catch (err: any) {
