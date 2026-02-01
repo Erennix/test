@@ -1,5 +1,8 @@
 {
-  "redisUrl": "redis://localhost:6379",
-  "adminPassword": "admin",
+  "redisIp": "208.84.103.67",
+  "redisPort": 26025,
+  "redisUser": "default",
+  "redisPassword": "toilet",
+  "adminPassword": "Jenierose",
   "sessionSecret": "keyboard_cat_secret"
 }

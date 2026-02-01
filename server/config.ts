@@ -4,7 +4,10 @@ import path from 'path';
 const configPath = path.resolve(process.cwd(), 'config.json');
 
 export interface AppConfig {
-  redisUrl: string;
+  redisIp: string;
+  redisPort: number;
+  redisUser: string;
+  redisPassword: string;
   adminPassword?: string;
   sessionSecret: string;
 }
@@ -19,7 +22,10 @@ try {
   } else {
     // Default / Fallback to env
     config = {
-      redisUrl: process.env.REDIS_URL || 'redis://localhost:6379',
+      redisIp: process.env.REDIS_IP || '127.0.0.1',
+      redisPort: parseInt(process.env.REDIS_PORT || '6379', 10),
+      redisUser: process.env.REDIS_USER || '',
+      redisPassword: process.env.REDIS_PASSWORD || '',
       adminPassword: process.env.ADMIN_PASSWORD || 'admin',
       sessionSecret: process.env.SESSION_SECRET || 'secret',
     };
@@ -28,7 +34,10 @@ try {
 } catch (err) {
   console.error('Error reading config.json:', err);
   config = {
-    redisUrl: 'redis://localhost:6379',
+    redisIp: '127.0.0.1',
+    redisPort: 6379,
+    redisUser: '',
+    redisPassword: '',
     sessionSecret: 'secret',
   };
 }

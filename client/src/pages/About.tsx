@@ -37,10 +37,10 @@ export default function About() {
           <div className="space-y-4">
             <div className="flex items-center gap-3 text-primary">
               <Info className="w-5 h-5" />
-              <span className="text-xs uppercase tracking-[0.3em] font-mono font-bold">Metadata</span>
+              <span className="text-xs uppercase tracking-[0.3em] font-mono font-bold">pakak</span>
             </div>
             <h1 className="text-4xl md:text-5xl font-display leading-tight">
-              {settings?.aboutTitle || "About Heartbroken"}
+              {settings?.aboutTitle || "Yearners"}
             </h1>
           </div>
 
@@ -53,7 +53,7 @@ export default function About() {
 
           <div className="pt-8 border-t border-white/5 space-y-4">
             <p className="text-[10px] text-muted-foreground/30 font-mono uppercase tracking-widest">
-              Digital Artifact v1.0 // Ephemeral Storage Enabled
+              Beta: Creator: Brion
             </p>
           </div>
         </motion.div>
