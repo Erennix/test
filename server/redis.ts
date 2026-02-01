@@ -5,6 +5,11 @@ const redisClient = createClient({
   socket: {
     host: config.redisIp,
     port: config.redisPort,
+    connectTimeout: 10000,
+    reconnectStrategy: (retries) => {
+      console.log(`Redis reconnect attempt ${retries}`);
+      return Math.min(retries * 100, 3000);
+    }
   },
   username: config.redisUser,
   password: config.redisPassword,
