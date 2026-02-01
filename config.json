@@ -7,7 +7,7 @@
   "sessionSecret": "keyboard_cat_secret",
   "filterWords": [
     "fuck", "fucking", "fucker", "motherfucker",
-    "shit", "bullshit",
+    "shit", "bullshit", "dih",
     "ass", "asshole",
     "bitch", "bastard",
     "dick", "cock", "pussy",
@@ -21,10 +21,26 @@
     "bobo", "siraulo",
     "demonyo",
     "bading",
+    "yawa", "animal",
+    "buang", "boang",
+    "piste", "pisti",
+    "atay",
+    "amang",
+    "kolera",
+    "mingawag",
+    "giatay",
+    "yawa",
+    "buang",
+    "piste", "pisti",
+    "animal",
+    "linte",
+    "linti",
+    "giatay",
     "fck", "f*ck", "f@ck",
-    "dih",
     "sh1t", "sh!t",
     "p0ta", "p*t@", "ptngina",
-    "g@g0", "t@ng@", "ul0l"
+    "g@g0", "t@ng@", "ul0l",
+    "y@w@", "y4w4",
+    "p!ste", "p1ste"
   ]
 }
