@@ -1,6 +1,6 @@
 {
-  "redisIp": "208.84.103.67",
-  "redisPort": 26025,
+  "redisIp": "185.207.164.23",
+  "redisPort": 12008,
   "redisUser": "default",
   "redisPassword": "toilet",
   "adminPassword": "Jenierose",
