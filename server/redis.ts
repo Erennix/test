@@ -14,7 +14,7 @@ redisClient.on("connect", () => {
   console.log("Redis connection established successfully.");
 });
 
-redisClient.on("error", (err) => {
+redisClient.on("error", (err: any) => {
   console.error("Redis connection error:", err);
 });
 

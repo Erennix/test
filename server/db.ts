@@ -6,3 +6,4 @@ import redisClient from "./redis";
 
 // Export Redis client for use in the application
 export const db = redisClient;
+export default redisClient;

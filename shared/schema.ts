@@ -38,3 +38,9 @@ export const settingsSchema = z.object({
 });
 
 export type Settings = z.infer<typeof settingsSchema>;
+export type Video = z.infer<typeof videoSchema>;
+export type Confession = z.infer<typeof confessionSchema>;
+export type Reply = z.infer<typeof replySchema>;
+export type InsertVideo = z.infer<typeof insertVideoSchema>;
+export type InsertConfession = z.infer<typeof insertConfessionSchema>;
+export type InsertReply = z.infer<typeof insertReplySchema>;
