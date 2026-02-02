@@ -17,6 +17,7 @@ import {
   authLimiter,
 } from "./security/rateLimit";
 
+app.set("trust proxy", 1);
 
 
 // Ensure uploads directory exists
