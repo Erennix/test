@@ -1,5 +1,4 @@
-import 
- from "cloudinary";
+import Cloudinary from "cloudinary";
 import config from "./config";
 
 Cloudinary.v2.config({
