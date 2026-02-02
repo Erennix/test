@@ -4,7 +4,9 @@ import redisClient from "./redis";
 
 export interface IStorage {
   getVideos(): Promise<Video[]>;
-  createVideo(video: InsertVideo & { filename: string }): Promise<Video>;
+  createVideo(
+  video: InsertVideo & { url: string; publicId: string }
+): Promise<Video>;
   deleteVideo(id: string): Promise<void>;
 
   getConfessions(): Promise<Confession[]>;
@@ -64,17 +66,23 @@ export class RedisStorage implements IStorage {
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   }
 
-  async createVideo(insertVideo: InsertVideo & { filename: string }): Promise<Video> {
-    const id = randomUUID();
-    const video: Video = {
-      id,
-      title: insertVideo.title,
-      filename: insertVideo.filename,
-      createdAt: new Date().toISOString(),
-    };
-    await redisClient.hSet(this.VIDEOS_KEY, id, JSON.stringify(video));
-    return video;
-  }
+  async createVideo(
+  insertVideo: InsertVideo & { url: string; publicId: string }
+): Promise<Video> {
+  const id = randomUUID();
+
+  const video: Video = {
+    id,
+    title: insertVideo.title,
+    url: insertVideo.url,
+    publicId: insertVideo.publicId,
+    createdAt: new Date().toISOString(),
+  };
+
+  await redisClient.hSet(this.VIDEOS_KEY, id, JSON.stringify(video));
+  return video;
+}
+
 
   async deleteVideo(id: string): Promise<void> {
     await redisClient.hDel(this.VIDEOS_KEY, id);

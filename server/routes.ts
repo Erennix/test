@@ -3,44 +3,52 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { api, errorSchemas } from "@shared/routes";
 import multer from "multer";
-import path from "path";
-import fs from "fs";
 import express from "express";
 import config from "./config";
 import session from "express-session";
 import { z } from "zod";
 import { sanitizeUserText } from "./security/sanitize";
 import helmet from "helmet";
+import cloudinary from "cloudinary";
+import fs from "fs";
+
+// Cloudinary configuration
+const { v2 } = cloudinary;
+
+v2.config({
+  cloud_name: config.cloudinary.cloudName,
+  api_key: config.cloudinary.apiKey,
+  api_secret: config.cloudinary.apiSecret,
+});
+
 import {
   confessionLimiter,
   replyLimiter,
   authLimiter,
 } from "./security/rateLimit";
 
-// Ensure uploads directory exists
-const uploadsDir = path.join(process.cwd(), "uploads");
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir);
-}
 
 // Multer configuration
+// Multer configuration (Cloudinary)
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: uploadsDir,
-    filename: (req, file, cb) => {
-      const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-      cb(null, uniqueSuffix + path.extname(file.originalname));
-    },
-  }),
+  storage: multer.memoryStorage(),
   fileFilter: (req, file, cb) => {
-    const allowedMimeTypes = ["video/mp4", "image/jpeg", "image/png", "image/gif", "image/webp"];
+    const allowedMimeTypes = [
+      "video/mp4",
+      "image/jpeg",
+      "image/png",
+      "image/gif",
+      "image/webp",
+    ];
+
     if (allowedMimeTypes.includes(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error("Only MP4, JPEG, PNG, GIF, and WEBP files are allowed"));
+      cb(new Error("Invalid file type"));
     }
   },
 });
+
 
 export async function registerRoutes(
   httpServer: Server,
@@ -96,17 +104,12 @@ export async function registerRoutes(
 );
 
 
-
-  // Serve uploaded files
-  app.use("/uploads", express.static(uploadsDir));
-
   // Middleware to check admin status
   const isAdmin = (req: Request, res: Response, next: NextFunction) => {
-    if ((req.session as any).isAdmin) {
-      next();
-    } else {
-      res.status(401).json({ message: "Unauthorized" });
-    }
+    req.session.regenerate(() => {
+  (req.session as any).isAdmin = true;
+  res.json({ success: true });
+});
   };
 
   // Auth Routes
@@ -136,29 +139,41 @@ export async function registerRoutes(
   });
 
   app.post(
-    api.videos.create.path,
-    isAdmin,
-    upload.single("file"),
-    async (req, res) => {
-      try {
-        if (!req.file) {
-          return res.status(400).json({ message: "No file uploaded" });
-        }
-        const title = req.body.title;
-        if (!title) {
-          return res.status(400).json({ message: "Title is required" });
-        }
-
-        const video = await storage.createVideo({
-          title,
-          filename: req.file.filename,
-        });
-        res.status(201).json(video);
-      } catch (err) {
-        res.status(500).json({ message: "Internal server error" });
+  api.videos.create.path,
+  isAdmin,
+  upload.single("file"),
+  async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
       }
+
+      const title = req.body.title;
+      if (!title) {
+        return res.status(400).json({ message: "Title is required" });
+      }
+
+      const uploadResult = await v2.uploader.upload(req.file.path, {
+        resource_type: "video",
+        folder: "videos",
+      });
+
+      fs.unlinkSync(req.file.path);
+
+      const video = await storage.createVideo({
+        title,
+        url: uploadResult.secure_url,
+        publicId: uploadResult.public_id,
+      });
+
+      res.status(201).json(video);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ message: "Internal server error" });
     }
-  );
+  }
+);
+
 
   app.delete(api.videos.delete.path, isAdmin, async (req, res) => {
     const id = req.params.id as string;

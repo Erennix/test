@@ -6,9 +6,14 @@ import { z } from "zod";
 export const videoSchema = z.object({
   id: z.string(),
   title: z.string().min(1, "Title is required"),
-  filename: z.string(),
-  createdAt: z.string().or(z.date()).transform(val => new Date(val).toISOString()),
+  // Cloudinary fields
+  url: z.string().url(),
+  publicId: z.string(),
+  createdAt: z
+    .union([z.string(), z.date()])
+    .transform(val => new Date(val).toISOString()),
 });
+
 
 export const replySchema = z.object({
   id: z.string(),
