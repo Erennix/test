@@ -17,9 +17,6 @@ import {
   authLimiter,
 } from "./security/rateLimit";
 
-app.set("trust proxy", 1);
-
-
 // Ensure uploads directory exists
 const uploadsDir = path.join(process.cwd(), "uploads");
 if (!fs.existsSync(uploadsDir)) {
